@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/tasks/send-chore-reminders",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 8 * * *"
     },
     {
       "path": "/api/tasks/purge-expired-data",
