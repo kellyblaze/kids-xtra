@@ -72,10 +72,8 @@ async function handleEvent(event: Stripe.Event): Promise<void> {
 
     case "invoice.payment_succeeded": {
       const invoice = event.data.object as Stripe.Invoice
-      const subscriptionId =
-        typeof invoice.subscription === "string"
-          ? invoice.subscription
-          : invoice.subscription?.id
+      const sub = invoice.parent?.subscription_details?.subscription
+      const subscriptionId = typeof sub === "string" ? sub : sub?.id
       if (subscriptionId) {
         const subscription = await getStripe().subscriptions.retrieve(subscriptionId)
         await syncStripeSubscription(subscription)
@@ -85,10 +83,8 @@ async function handleEvent(event: Stripe.Event): Promise<void> {
 
     case "invoice.payment_failed": {
       const invoice = event.data.object as Stripe.Invoice
-      const subscriptionId =
-        typeof invoice.subscription === "string"
-          ? invoice.subscription
-          : invoice.subscription?.id
+      const sub = invoice.parent?.subscription_details?.subscription
+      const subscriptionId = typeof sub === "string" ? sub : sub?.id
       if (subscriptionId) {
         const subscription = await getStripe().subscriptions.retrieve(subscriptionId)
         await syncStripeSubscription(subscription)
