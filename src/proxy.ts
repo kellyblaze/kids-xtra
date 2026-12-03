@@ -47,7 +47,7 @@ function checkAdminAuth(request: NextRequest): NextResponse | null {
   })
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/admin")) {
     const authError = checkAdminAuth(request)
     if (authError) return authError
