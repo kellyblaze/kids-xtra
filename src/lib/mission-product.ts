@@ -25,6 +25,7 @@ export type MissionStateInput = {
   reviewedAt?: string | null;
   rejectionNote?: string | null;
   dueTime?: string | null;
+  pastDue?: boolean;
   now?: Date;
 };
 
@@ -67,7 +68,16 @@ export function getMissionState(input: MissionStateInput): MissionState {
     };
   }
 
-  if (isPastDueToday(input.dueTime, input.now ?? new Date())) {
+  if (status === "in_progress") {
+    return {
+      key: "in_progress",
+      childLabel: "In Progress",
+      parentLabel: "In Progress",
+      canSubmit: true,
+    };
+  }
+
+  if (input.pastDue ?? isPastDueToday(input.dueTime, input.now ?? new Date())) {
     return {
       key: "missed",
       childLabel: "Try Tomorrow",

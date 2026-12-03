@@ -8,14 +8,36 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { updateFamilySettings, regenerateFamilyCode } from "@/app/actions/family-actions"
 
 interface Props {
-  familyId: string
   familyName: string
   displayName: string
   email: string
   familyCode: string
+  timezone: string
+  quietStart: string
+  quietEnd: string
+  parentOverdueNotifications: boolean
 }
 
-export function FamilySettingsForm({ familyName, displayName, email, familyCode: initialCode }: Props) {
+const TIMEZONES = [
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Los_Angeles",
+  "America/Phoenix",
+  "America/Anchorage",
+  "Pacific/Honolulu",
+] as const
+
+export function FamilySettingsForm({
+  familyName,
+  displayName,
+  email,
+  familyCode: initialCode,
+  timezone,
+  quietStart,
+  quietEnd,
+  parentOverdueNotifications,
+}: Props) {
   const [isPending, startTransition] = useTransition()
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -90,6 +112,49 @@ export function FamilySettingsForm({ familyName, displayName, email, familyCode:
                 placeholder="e.g. The Smiths"
                 required
               />
+            </div>
+
+            <div className="border-t pt-4 space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold">Mission reminders</h3>
+                <p className="text-xs text-muted-foreground">Times are scheduled in your family timezone and stay quiet overnight.</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="timezone">Family timezone</Label>
+                <Input
+                  id="timezone"
+                  name="timezone"
+                  defaultValue={timezone}
+                  list="family-timezones"
+                  placeholder="America/New_York"
+                  required
+                />
+                <datalist id="family-timezones">
+                  {TIMEZONES.map((zone) => (
+                    <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>
+                  ))}
+                </datalist>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="reminder_quiet_start">Quiet from</Label>
+                  <Input id="reminder_quiet_start" name="reminder_quiet_start" type="time" defaultValue={quietStart} required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reminder_quiet_end">Quiet until</Label>
+                  <Input id="reminder_quiet_end" name="reminder_quiet_end" type="time" defaultValue={quietEnd} required />
+                </div>
+              </div>
+              <label className="flex items-center gap-3 rounded-lg border p-3 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  name="parent_overdue_notifications"
+                  value="true"
+                  defaultChecked={parentOverdueNotifications}
+                  className="size-4 accent-violet-600"
+                />
+                Tell parents when a reminded Mission is still waiting
+              </label>
             </div>
 
             <div className="space-y-1.5">

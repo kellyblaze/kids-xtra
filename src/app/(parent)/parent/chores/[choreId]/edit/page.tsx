@@ -19,6 +19,7 @@ import { CATEGORY_LABELS, CATEGORY_EMOJI, FREQUENCY_LABELS, DAYS_OF_WEEK } from 
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
+import { MissionReminderFields } from "@/components/parent/MissionReminderFields"
 
 interface Child { id: string; name: string }
 interface ChoreData {
@@ -31,6 +32,9 @@ interface ChoreData {
   times_per_period: number
   period_unit: string
   due_time: string | null
+  reminder_enabled: boolean
+  reminder_minutes_before: number
+  reminder_follow_up_minutes: number | null
   credit_value: number
   xp_value: number
   requires_photo: boolean
@@ -61,7 +65,7 @@ export default function EditChorePage() {
     Promise.all([
       supabase
         .from("chores")
-        .select("id, title, description, category, frequency, custom_days, times_per_period, period_unit, due_time, credit_value, xp_value, requires_photo, checklist_items")
+        .select("id, title, description, category, frequency, custom_days, times_per_period, period_unit, due_time, reminder_enabled, reminder_minutes_before, reminder_follow_up_minutes, credit_value, xp_value, requires_photo, checklist_items")
         .eq("id", choreId)
         .single(),
       supabase
@@ -265,12 +269,13 @@ export default function EditChorePage() {
               </span>
             </button>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="due_time">Due time (optional)</Label>
-                <Input id="due_time" name="due_time" type="time" defaultValue={chore.due_time ?? ""} />
-              </div>
-            </div>
+            <MissionReminderFields
+              initialDueTime={chore.due_time}
+              initialEnabled={chore.reminder_enabled}
+              initialMinutesBefore={chore.reminder_minutes_before}
+              initialFollowUpMinutes={chore.reminder_follow_up_minutes}
+              remindersAvailable={periodUnit === "day"}
+            />
 
             {children.length > 0 && (
               <div className="space-y-2">

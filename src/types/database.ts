@@ -75,6 +75,9 @@ export interface Chore {
   times_per_period: number
   period_unit: 'day' | 'week' | 'month'
   due_time: string | null
+  reminder_enabled: boolean
+  reminder_minutes_before: number
+  reminder_follow_up_minutes: number | null
   credit_value: number
   xp_value: number
   requires_photo: boolean
@@ -175,6 +178,43 @@ export interface FamilySettings {
   xp_enabled: boolean
   allowance_mode: 'credits_only' | 'convert' | 'mixed'
   credits_per_dollar: number | null
+  timezone: string
+  reminder_quiet_start: string
+  reminder_quiet_end: string
+  parent_overdue_notifications: boolean
+  updated_at: string
+}
+
+export interface PushSubscription {
+  endpoint: string
+  family_id: string
+  parent_id: string | null
+  p256dh: string
+  auth: string
+  device_name: string | null
+  created_at: string
+  last_seen_at: string
+}
+
+export interface PushSubscriptionRecipient {
+  id: string
+  endpoint: string
+  family_id: string
+  audience: 'parent' | 'child' | 'shared'
+  recipient_id: string
+  created_at: string
+}
+
+export interface MissionProgress {
+  id: string
+  family_id: string
+  child_id: string
+  assignment_id: string
+  due_on: string
+  started_at: string | null
+  snoozed_until: string | null
+  snooze_count: number
+  created_at: string
   updated_at: string
 }
 

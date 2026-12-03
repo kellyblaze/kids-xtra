@@ -3,6 +3,11 @@
 import { createClient } from "@/lib/supabase/server"
 import { revalidatePath } from "next/cache"
 import type { TaskCategory, TaskFrequency } from "@/types/database"
+import {
+  isTimeValue,
+  REMINDER_FOLLOW_UP_MINUTES,
+  REMINDER_LEAD_MINUTES,
+} from "@/lib/reminders"
 
 async function getParentContext(supabase: Awaited<ReturnType<typeof createClient>>) {
   const { data: { user } } = await supabase.auth.getUser()
@@ -27,6 +32,11 @@ export async function createChore(formData: FormData) {
     ? customDaysRaw.split(",").map(Number).filter((n) => !isNaN(n))
     : null
   const checklistItems = parseChecklistItems(formData.get("checklist_items"))
+  const dueTime = readTime(formData.get("due_time"))
+  const periodUnit = readPeriodUnit(formData.get("period_unit"))
+  const reminderEnabled = formData.get("reminder_enabled") === "true"
+    && Boolean(dueTime)
+    && periodUnit === "day"
 
   const { data: chore, error } = await supabase
     .from("chores")
@@ -38,8 +48,13 @@ export async function createChore(formData: FormData) {
       frequency: formData.get("frequency") as TaskFrequency,
       custom_days: customDays,
       times_per_period: parseInt((formData.get("times_per_period") as string) || "1", 10),
-      period_unit: (formData.get("period_unit") as string) || "day",
-      due_time: (formData.get("due_time") as string) || null,
+      period_unit: periodUnit,
+      due_time: dueTime,
+      reminder_enabled: reminderEnabled,
+      reminder_minutes_before: readReminderMinutes(formData.get("reminder_minutes_before"), REMINDER_LEAD_MINUTES),
+      reminder_follow_up_minutes: reminderEnabled
+        ? readOptionalReminderMinutes(formData.get("reminder_follow_up_minutes"), REMINDER_FOLLOW_UP_MINUTES)
+        : null,
       credit_value: parseInt(formData.get("credit_value") as string, 10),
       requires_photo: formData.get("requires_photo") === "true",
       checklist_items: checklistItems,
@@ -96,6 +111,11 @@ export async function updateChore(choreId: string, formData: FormData) {
     ? customDaysRaw.split(",").map(Number).filter((n) => !isNaN(n))
     : null
   const checklistItems = parseChecklistItems(formData.get("checklist_items"))
+  const dueTime = readTime(formData.get("due_time"))
+  const periodUnit = readPeriodUnit(formData.get("period_unit"))
+  const reminderEnabled = formData.get("reminder_enabled") === "true"
+    && Boolean(dueTime)
+    && periodUnit === "day"
 
   const { error } = await supabase
     .from("chores")
@@ -106,8 +126,13 @@ export async function updateChore(choreId: string, formData: FormData) {
       frequency: formData.get("frequency") as TaskFrequency,
       custom_days: customDays,
       times_per_period: parseInt((formData.get("times_per_period") as string) || "1", 10),
-      period_unit: (formData.get("period_unit") as string) || "day",
-      due_time: (formData.get("due_time") as string) || null,
+      period_unit: periodUnit,
+      due_time: dueTime,
+      reminder_enabled: reminderEnabled,
+      reminder_minutes_before: readReminderMinutes(formData.get("reminder_minutes_before"), REMINDER_LEAD_MINUTES),
+      reminder_follow_up_minutes: reminderEnabled
+        ? readOptionalReminderMinutes(formData.get("reminder_follow_up_minutes"), REMINDER_FOLLOW_UP_MINUTES)
+        : null,
       credit_value: parseInt(formData.get("credit_value") as string, 10),
       requires_photo: formData.get("requires_photo") === "true",
       checklist_items: checklistItems,
@@ -129,6 +154,29 @@ function parseChecklistItems(value: FormDataEntryValue | null): string[] {
     .map((item) => item.trim())
     .filter(Boolean)
     .slice(0, 12)
+}
+
+function readTime(value: FormDataEntryValue | null): string | null {
+  return typeof value === "string" && isTimeValue(value)
+    ? value
+    : null
+}
+
+function readPeriodUnit(value: FormDataEntryValue | null): "day" | "week" | "month" {
+  return value === "week" || value === "month" ? value : "day"
+}
+
+function readReminderMinutes(value: FormDataEntryValue | null, allowed: readonly number[]): number {
+  const parsed = typeof value === "string" ? Number.parseInt(value, 10) : 0
+  return allowed.includes(parsed) ? parsed : 0
+}
+
+function readOptionalReminderMinutes(
+  value: FormDataEntryValue | null,
+  allowed: readonly number[],
+): number | null {
+  const parsed = typeof value === "string" ? Number.parseInt(value, 10) : 0
+  return allowed.includes(parsed) ? parsed : null
 }
 
 export async function deleteChore(choreId: string) {

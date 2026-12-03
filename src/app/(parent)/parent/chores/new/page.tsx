@@ -19,6 +19,7 @@ import { CATEGORY_LABELS, CATEGORY_EMOJI, FREQUENCY_LABELS, DAYS_OF_WEEK } from 
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
+import { MissionReminderFields } from "@/components/parent/MissionReminderFields"
 
 interface Child { id: string; name: string }
 
@@ -218,12 +219,7 @@ export default function NewChorePage() {
               </span>
             </button>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="due_time">Due time (optional)</Label>
-                <Input id="due_time" name="due_time" type="time" />
-              </div>
-            </div>
+            <MissionReminderFields remindersAvailable={periodUnit === "day"} />
 
             {children.length > 0 && (
               <div className="space-y-2">

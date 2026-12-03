@@ -6,6 +6,7 @@ import { kidLogout } from "@/app/actions/kid-auth"
 import { AVATAR_EMOJI } from "@/lib/constants"
 import { SessionExpiryBanner } from "@/components/kid/SessionExpiryBanner"
 import { KidSessionKeepAlive } from "@/components/kid/KidSessionKeepAlive"
+import { KidReminderToggle } from "@/components/kid/KidReminderToggle"
 
 interface LayoutProps {
   children: React.ReactNode
@@ -49,6 +50,11 @@ export default async function KidSessionLayout({ children, params }: LayoutProps
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <KidReminderToggle
+            childId={childId}
+            childName={child.name}
+            canPairShared={authorization.isParentSession}
+          />
           <div className="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-200 rounded-full px-3 py-1.5 shadow-[0_2px_0_#fde68a]">
             <span className="text-base">⭐</span>
             <span className="font-black text-amber-700 text-sm">{child.credit_balance ?? 0}</span>

@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -10,8 +11,8 @@ import {
   Star,
   Trophy,
   Zap,
+  ArrowRight,
 } from "lucide-react";
-import { MarkDoneButton } from "@/components/kid/MarkDoneButton";
 import { RealtimeKidRefresh } from "@/components/kid/RealtimeKidRefresh";
 import { authorizeChildAccess } from "@/lib/kid-authorization";
 import {
@@ -20,6 +21,8 @@ import {
 } from "@/lib/mission-product";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CATEGORY_EMOJI } from "@/lib/constants";
+import { getLocalDateKey, zonedDateTimeToUtc } from "@/lib/reminders";
+import { NextMissionCountdown } from "@/components/kid/NextMissionCountdown";
 
 interface PageProps {
   params: Promise<{ childId: string }>;
@@ -36,6 +39,8 @@ type ChoreShape = {
   checklist_items?: string[] | null;
   times_per_period?: number;
   period_unit?: string;
+  reminder_enabled?: boolean;
+  reminder_follow_up_minutes?: number | null;
 };
 
 type MissionItem = {
@@ -45,6 +50,7 @@ type MissionItem = {
   periodUnit: string;
   doneCount: number;
   state: ReturnType<typeof getMissionState>;
+  dueAt: string | null;
 };
 
 const PERIOD_LABEL: Record<string, string> = {
@@ -59,25 +65,35 @@ function getChoreEmoji(category: string) {
 
 export default async function KidMissionsPage({ params }: PageProps) {
   const { childId } = await params;
-  if (!(await authorizeChildAccess(childId))) redirect("/kids");
+  const authorization = await authorizeChildAccess(childId);
+  if (!authorization) redirect("/kids");
 
   const supabase = createAdminClient();
+  const [{ data: reminderSettings }, { data: assignments }] = await Promise.all([
+    supabase
+      .from("family_settings")
+      .select("timezone")
+      .eq("family_id", authorization.familyId)
+      .maybeSingle(),
+    supabase
+      .from("chore_assignments")
+      .select(
+        "id, chores(id, title, description, credit_value, category, due_time, requires_photo, checklist_items, times_per_period, period_unit, reminder_enabled, reminder_follow_up_minutes)",
+      )
+      .eq("child_id", childId)
+      .eq("is_active", true),
+  ]);
+  const timeZone = reminderSettings?.timezone ?? "America/New_York";
+  const localDateKey = getLocalDateKey(new Date(), timeZone);
 
-  const { data: child } = await supabase
-    .from("child_profiles")
-    .select("family_id")
-    .eq("id", childId)
-    .single();
-
-  if (!child) redirect("/kid/select");
-
-  const { data: assignments } = await supabase
-    .from("chore_assignments")
-    .select(
-      "id, chores(id, title, description, credit_value, category, due_time, requires_photo, checklist_items, times_per_period, period_unit)",
-    )
+  const { data: progressRows } = await supabase
+    .from("mission_progress")
+    .select("assignment_id, started_at")
     .eq("child_id", childId)
-    .eq("is_active", true);
+    .eq("due_on", localDateKey);
+  const startedAssignmentIds = new Set(
+    (progressRows ?? []).filter((row) => row.started_at).map((row) => row.assignment_id),
+  );
 
   const now = new Date();
   const dayStart = new Date(
@@ -146,13 +162,26 @@ export default async function KidMissionsPage({ params }: PageProps) {
       const periodUnit = chore.period_unit ?? "day";
       const doneCount = countForAssignment(assignment.id, periodUnit);
       const latest = latestCompletionForAssignment(assignment.id);
+      const dueAt = chore.due_time
+        ? zonedDateTimeToUtc(localDateKey, chore.due_time, timeZone)
+        : null;
+      const missedAt = dueAt
+        ? new Date(
+            dueAt.getTime()
+              + (chore.reminder_enabled
+                ? (chore.reminder_follow_up_minutes ?? 0) + 15
+                : 0) * 60_000,
+          )
+        : null;
       const state = getMissionState({
         doneCount,
         timesAllowed,
-        latestCompletionStatus: latest?.status as MissionCompletionStatus | null,
+        latestCompletionStatus: (latest?.status
+          ?? (startedAssignmentIds.has(assignment.id) ? "in_progress" : null)) as MissionCompletionStatus | null,
         reviewedAt: latest?.reviewed_at,
         rejectionNote: latest?.rejection_note,
         dueTime: periodUnit === "day" ? chore.due_time : null,
+        pastDue: periodUnit === "day" && missedAt ? now.getTime() > missedAt.getTime() : false,
         now,
       });
       return {
@@ -162,6 +191,7 @@ export default async function KidMissionsPage({ params }: PageProps) {
         periodUnit,
         doneCount,
         state,
+        dueAt: dueAt?.toISOString() ?? null,
       };
     })
     .filter(Boolean) as MissionItem[];
@@ -176,6 +206,9 @@ export default async function KidMissionsPage({ params }: PageProps) {
     (sum, item) => sum + (item.chore.credit_value ?? 0),
     0,
   );
+  const nextMission = todo
+    .filter((item) => item.dueAt)
+    .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime())[0];
 
   if (!items.length) {
     return (
@@ -230,11 +263,20 @@ export default async function KidMissionsPage({ params }: PageProps) {
           </div>
         </section>
 
+        {nextMission?.dueAt && (
+          <NextMissionCountdown
+            childId={childId}
+            assignmentId={nextMission.assignmentId}
+            title={nextMission.chore.title}
+            dueAt={nextMission.dueAt}
+          />
+        )}
+
         {todo.length > 0 && (
           <section className="space-y-3">
             <SectionHeader
               icon={<Flame className="h-5 w-5 fill-amber-300 text-amber-300" />}
-              title="Ready to Start"
+              title="Ready for Action"
               count={`${todo.length} mission${todo.length === 1 ? "" : "s"}`}
             />
             <div className="grid gap-4 lg:grid-cols-2">
@@ -427,12 +469,13 @@ function MissionCard({ item, childId }: { item: MissionItem; childId: string }) 
           </div>
         </div>
 
-        <MarkDoneButton
-          assignmentId={item.assignmentId}
-          childId={childId}
-          requiresPhoto={item.chore.requires_photo ?? false}
-          checklistItems={item.chore.checklist_items ?? []}
-        />
+        <Link
+          href={`/kid/${childId}/missions/${item.assignmentId}`}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-black text-emerald-950 shadow-[0_4px_0_#047857] transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-cyan-300 active:translate-y-1"
+        >
+          {item.state.key === "in_progress" ? "Keep Going" : "Start Mission"}
+          <ArrowRight className="size-4" />
+        </Link>
       </div>
     </article>
   );
