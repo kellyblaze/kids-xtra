@@ -15,7 +15,6 @@ const FEATURES_INCLUDED = [
   "Schedules and reminders",
   "Streaks, XP, and leaderboards",
   "Exportable family activity",
-  "Priority support",
 ]
 
 export default function PricingPage() {
@@ -50,7 +49,7 @@ export default function PricingPage() {
                 </div>
               </div>
               <p className="mt-8 flex items-center gap-2 text-xs text-violet-100">
-                <ShieldCheck className="size-4" /> Secure payments powered by Stripe
+                <ShieldCheck className="size-4" /> Payments handled by Stripe
               </p>
             </div>
             <div className="p-8 sm:p-10">
@@ -67,10 +66,10 @@ export default function PricingPage() {
                 ))}
               </ul>
               <Button asChild className="mt-8 h-12 w-full rounded-2xl bg-violet-600 text-base font-black hover:bg-violet-700 focus-visible:ring-violet-500 active:translate-y-0.5">
-                <Link href="/signup">Start your free month</Link>
+                <Link href="/signup">Start free month</Link>
               </Button>
               <p className="mt-3 text-center text-xs text-slate-500">
-                Payment method required. Cancel before the trial ends and you won&apos;t be charged.
+                Free for 30 days, then $6/month. Card required. Cancel anytime in your account settings.
               </p>
             </div>
           </div>

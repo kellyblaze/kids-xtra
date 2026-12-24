@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import type Stripe from "stripe"
 import { getStripe } from "@/lib/stripe"
 import { syncStripeSubscription } from "@/lib/stripe-subscriptions"
+import { sendTrialEmail } from "@/lib/trial-emails"
 import { logger } from "@/lib/logger"
 
 export const dynamic = "force-dynamic"
@@ -12,6 +13,7 @@ const HANDLED_EVENTS = new Set<Stripe.Event.Type>([
   "customer.subscription.created",
   "customer.subscription.updated",
   "customer.subscription.deleted",
+  "customer.subscription.trial_will_end",
   "invoice.payment_succeeded",
   "invoice.payment_failed",
 ])
@@ -67,8 +69,13 @@ async function handleEvent(event: Stripe.Event): Promise<void> {
     case "customer.subscription.deleted": {
       const subscription = event.data.object as Stripe.Subscription
       await syncStripeSubscription(subscription)
+      await sendTrialEmail(event)
       break
     }
+
+    case "customer.subscription.trial_will_end":
+      await sendTrialEmail(event)
+      break
 
     case "invoice.payment_succeeded": {
       const invoice = event.data.object as Stripe.Invoice

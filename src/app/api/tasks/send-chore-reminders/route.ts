@@ -12,6 +12,7 @@ import {
   type ReminderKind,
 } from "@/lib/reminders";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { hasSubscriptionAccess } from "@/lib/stripe";
 import { getExpiredPushEndpoints } from "@/lib/push-subscription";
 
 export const dynamic = "force-dynamic";
@@ -71,7 +72,7 @@ export async function GET(request: NextRequest) {
   const now = new Date();
   const { data: families, error: familiesError } = await admin
     .from("families")
-    .select("id, settings");
+    .select("id, settings, subscription_status");
   if (familiesError) {
     return NextResponse.json({ error: "Could not load families" }, { status: 500 });
   }
@@ -81,6 +82,7 @@ export async function GET(request: NextRequest) {
   let skipped = 0;
 
   for (const family of families ?? []) {
+    if (!hasSubscriptionAccess(family.subscription_status)) continue;
     if (!parseOnboardingState(family.settings).preferences.choreReminders) continue;
 
     const { data: familySettings } = await admin

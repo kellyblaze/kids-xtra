@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test --experimental-strip-types tests/*.test.mts",
+    "test": "node --import ./tests/mocks/register.mjs --test --experimental-strip-types tests/*.test.mts",
     "test:sre": "node --import ./tests/mocks/register.mjs --test --experimental-strip-types tests/sre-*.test.mts",
     "qa:workflow": "node scripts/final-workflow-qa.mjs",
     "qa:cleanup": "node scripts/cleanup-qa-data.mjs"

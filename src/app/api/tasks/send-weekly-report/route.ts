@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeCronRequest } from "@/lib/cron-auth";
 import { parseOnboardingState } from "@/lib/onboarding";
 import { summarizeWeeklyChild } from "@/lib/weekly-report";
+import { hasSubscriptionAccess } from "@/lib/stripe";
 
 export const maxDuration = 300;
 
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
 
     const { data: families } = await supabase
       .from("families")
-      .select("id, name, settings");
+      .select("id, name, settings, subscription_status");
 
     if (!families || families.length === 0) {
       return NextResponse.json({
@@ -49,6 +50,7 @@ export async function GET(request: NextRequest) {
     };
 
     for (const family of families) {
+      if (!hasSubscriptionAccess(family.subscription_status)) continue;
       if (!parseOnboardingState(family.settings).preferences.weeklyReport)
         continue;
 
@@ -194,10 +196,10 @@ export async function GET(request: NextRequest) {
 
     <div class="footer">
       <p>Keep up the great work! 🎉</p>
-      <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://kids-xtra.vercel.app"}/parent/dashboard" style="color: #667eea; text-decoration: none;">View Dashboard</a></p>
+      <p><a href="${process.env.NEXT_PUBLIC_APP_URL || "https://www.kidsxtra.cc"}/parent/dashboard" style="color: #667eea; text-decoration: none;">View Dashboard</a></p>
       <p style="margin-top:1rem;font-size:11px;color:#aaa;">
         You're receiving this because weekly summaries are enabled in Kids Xtra.<br>
-        <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://kids-xtra.vercel.app"}/parent/settings" style="color:#aaa;">Turn off weekly emails</a>
+        <a href="${process.env.NEXT_PUBLIC_APP_URL || "https://www.kidsxtra.cc"}/parent/settings" style="color:#aaa;">Turn off weekly emails</a>
       </p>
     </div>
   </body>

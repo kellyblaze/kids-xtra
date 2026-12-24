@@ -1,4 +1,4 @@
-export const SUPPORT_EMAIL = "info@seethestarsllc.com";
+export const SUPPORT_EMAIL = "support@kidsxtra.cc";
 
 export type FaqItem = {
   question: string;
@@ -10,6 +10,41 @@ export type FaqCategory = {
   description: string;
   items: FaqItem[];
 };
+
+export const LANDING_FAQS: FaqItem[] = [
+  {
+    question: "Is real money involved?",
+    answer:
+      "Your child never handles real money. Credits are points inside the app with no cash value, and you decide which Rewards they buy. The only payment is your own subscription.",
+  },
+  {
+    question: "Does my child need an email?",
+    answer: "No. Children sign in with your family code, choose their profile and enter a four-digit PIN.",
+  },
+  {
+    question: "What ages is it for?",
+    answer: "It is designed for children ages 6-10.",
+  },
+  {
+    question: "What happens after the free month?",
+    answer: "Your card is charged $6, and again every month until you cancel.",
+  },
+  {
+    question: "Is a card required?",
+    answer:
+      "Yes. You enter it on Stripe's checkout page when you start the trial. Nothing is charged for the first 30 days.",
+  },
+  {
+    question: "How do I cancel?",
+    answer:
+      "In the app, open Settings and choose Manage subscription. Cancel before the 30 days end and you are not charged.",
+  },
+  {
+    question: "What information do you collect about my child, and who sees it?",
+    answer:
+      "The name or nickname and avatar you choose, a PIN stored in scrambled (hashed) form, their Mission, Credit and Reward activity, and any chore photos they upload. Your family sees it in the app. Companies that run parts of the service also process some of it, as listed in the Privacy Policy. [CONFIRM: who at Kids Xtra can access family data, and how deletion requests are handled]",
+  },
+]
 
 export const FAQ_CATEGORIES: FaqCategory[] = [
   {
@@ -39,7 +74,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: "What should I do if a child forgets their PIN?",
         answer:
-          "Open Children from the parent menu, choose the child, and set a new PIN. Existing PINs are not displayed for safety.",
+          "Open Children from the parent menu, choose the child, and set a new PIN. Existing PINs are not displayed.",
       },
     ],
   },
@@ -102,12 +137,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   },
   {
     title: "Devices, privacy, and billing",
-    description: "Use Kids Xtra safely across your family devices.",
+    description: "Use Kids Xtra across your family devices.",
     items: [
       {
         question: "How do I install Kids Xtra on a device?",
         answer:
-          "Kids Xtra runs as a secure web app. Open it in the browser on a phone, tablet, computer, Chromebook, or Amazon Fire device. You can also add it to the home screen where supported.",
+          "Kids Xtra runs as a web app. Open it in the browser on a phone, tablet, computer, Chromebook, or Amazon Fire device. You can also add it to the home screen where supported.",
       },
       {
         question: "Why am I not receiving notifications?",
@@ -122,7 +157,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       {
         question: "How do I manage or cancel billing?",
         answer:
-          "Parents can manage billing from the Billing or Settings area. Stripe's secure billing portal lets you update payment details or cancel before the next billing period.",
+          "Parents can manage billing from the Billing or Settings area. Stripe's billing portal lets you update payment details or cancel before the next billing period.",
       },
       {
         question: "How do I contact support?",

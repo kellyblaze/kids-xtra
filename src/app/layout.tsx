@@ -10,10 +10,16 @@ const geistSans = Geist({
   subsets: ["latin"],
 })
 
+const title = "Kids Xtra: turn chores into Missions your kids actually do"
+const description =
+  "A parent-controlled chore and rewards app for kids 6-10. Kids earn Credits and XP, you approve everything. No real money. First month free, card required."
+
 export const metadata: Metadata = {
-  title: "Kids Xtra — Extra effort. Extra rewards. Extra growth.",
-  description:
-    "A parent-controlled Mission, Credit, and Reward system for children ages 6–10.",
+  metadataBase: new URL("https://www.kidsxtra.cc"),
+  title,
+  description,
+  openGraph: { title, description, siteName: "Kids Xtra", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

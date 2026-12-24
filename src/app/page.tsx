@@ -1,335 +1,252 @@
 import Link from "next/link"
 import Image from "next/image"
-import {
-  Star,
-  CheckCircle,
-  Sparkles,
-  Shield,
-  Heart,
-  Zap,
-  ArrowRight,
-  Trophy,
-  Flame,
-} from "lucide-react"
+import { Gift, ListChecks, ShieldCheck, Star } from "lucide-react"
+import { ApprovalScreen, KidMissionScreen, NewMissionScreen, RewardScreen } from "@/components/marketing/MissionScreens"
+import { LANDING_FAQS, SUPPORT_EMAIL } from "@/lib/faq"
+
+const TRIAL_TERMS =
+  "Free for 30 days, then $6/month. Card required. Cancel anytime in your account settings."
+
+const textLink =
+  "inline-flex min-h-11 items-center rounded font-bold text-slate-600 underline-offset-4 hover:text-violet-700 hover:underline focus-visible:outline-2 focus-visible:outline-violet-600 active:text-violet-900"
+
+const primaryCta =
+  "inline-flex min-h-11 items-center justify-center rounded-2xl bg-violet-700 font-black text-white shadow-[0_5px_0_#4c1d95] transition-all duration-200 hover:translate-y-[2px] hover:bg-violet-800 hover:shadow-[0_3px_0_#4c1d95] active:translate-y-[4px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-900"
+
+const sectionTitle = "text-3xl font-black tracking-tight text-slate-900 md:text-4xl"
+
+const moments = [
+  {
+    title: "You set the Mission",
+    desc: "Start from a template or write your own. Choose Credits, XP and a schedule, add a checklist and require a photo if you want proof.",
+    panel: "bg-violet-100",
+    visual: <NewMissionScreen />,
+  },
+  {
+    title: "Maya does it",
+    desc: "Maya signs in with your family code and a PIN, ticks off the checklist, takes a picture of the finished job and sends it to you.",
+    panel: "bg-amber-100",
+    visual: <KidMissionScreen />,
+  },
+  {
+    title: "You approve, Maya redeems",
+    desc: "See the picture, then approve or send it back with a reason. Approval adds Credits and XP, grows Maya's streak and moves Maya closer to a Reward goal.",
+    panel: "bg-emerald-100",
+    visual: (
+      <div className="flex w-full flex-col items-center">
+        <ApprovalScreen />
+        <Image
+          src="/marketing/reward-family-boardgame.jpg"
+          alt="Two parents and a young child playing a tile game on the bedroom floor"
+          width={868}
+          height={1300}
+          sizes="(min-width: 768px) 320px, 90vw"
+          className="mt-4 aspect-square w-full max-w-[320px] rounded-[2rem] object-cover object-[center_75%]"
+        />
+        <RewardScreen className="relative -mt-10" />
+      </div>
+    ),
+  },
+]
+
+const features = [
+  { icon: ListChecks, title: "Missions", desc: "Turn chores into clear tasks with checklists, schedules and photo proof, and let streaks and badges keep your child coming back." },
+  { icon: Gift, title: "Rewards", desc: "You choose the Rewards and their price in Credits, and your child picks one as a goal to save for." },
+  { icon: ShieldCheck, title: "Parent Controls", desc: "Check the photo and approve or send it back, because your child earns no Credits and redeems no Reward until you say yes." },
+]
+
+const steps = [
+  { title: "Create your family", desc: "Sign up as a parent and add your children. They do not need an email address." },
+  { title: "Assign Missions", desc: "Pick the chores and what each one is worth." },
+  { title: "Approve and reward", desc: "Check the work and any photo, award Credits and let your child redeem." },
+]
 
 export default function LandingPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-white">
-      {/* Nav */}
-      <header className="sticky top-0 z-50 border-b-4 border-violet-100 bg-white">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-white">
+      <header className="bg-violet-50">
+        <nav aria-label="Account" className="flex justify-end gap-5 px-4 text-sm sm:hidden">
+          <Link href="/login" className={textLink}>Parent Login</Link>
+          <Link href="/kids" prefetch={false} className={textLink}>Kid Login</Link>
+        </nav>
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-2xl bg-violet-600 flex items-center justify-center shadow-[0_4px_0_#5b21b6]">
-              <Star className="w-5 h-5 text-white fill-white" />
+            <div className="flex size-9 items-center justify-center rounded-2xl bg-violet-700 shadow-[0_4px_0_#4c1d95]">
+              <Star className="size-5 fill-amber-300 text-amber-300" aria-hidden="true" />
             </div>
-            <span className="font-black text-2xl text-violet-700 tracking-tight">Kids Xtra</span>
+            <span className="text-xl font-black tracking-tight text-violet-800">Kids Xtra</span>
           </div>
-          <nav className="hidden md:flex items-center gap-8 text-sm font-bold text-slate-500">
-            <Link href="#features" className="hover:text-violet-600 transition-colors">Features</Link>
-            <Link href="#how-it-works" className="hover:text-violet-600 transition-colors">How it works</Link>
-            <Link href="/pricing" className="hover:text-violet-600 transition-colors">Pricing</Link>
-            <Link href="/faq" className="hover:text-violet-600 transition-colors">FAQ</Link>
-          </nav>
-          <div className="flex items-center gap-3">
-            <Link href="/kids"
-              className="font-bold text-amber-600 hover:text-amber-800 transition-colors text-sm px-4 py-2 rounded-2xl border-2 border-amber-200 hover:bg-amber-50">
-              🎮 Kid Login
-            </Link>
-            <Link href="/login" className="font-bold text-violet-600 hover:text-violet-800 transition-colors text-sm px-4 py-2">
-              Parent Login
-            </Link>
-            <Link
-              href="/signup"
-              className="bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm px-5 py-2.5 rounded-2xl shadow-[0_4px_0_#5b21b6] hover:shadow-[0_2px_0_#5b21b6] hover:translate-y-[2px] transition-all"
-            >
-              Start free month
-            </Link>
+          <div className="flex items-center gap-5 text-sm">
+            <Link href="#see-how" className={`${textLink} max-md:hidden`}>How it works</Link>
+            <Link href="#faq" className={`${textLink} max-md:hidden`}>FAQ</Link>
+            <Link href="/login" className={`${textLink} max-sm:hidden`}>Parent Login</Link>
+            <Link href="/kids" prefetch={false} className={`${textLink} max-sm:hidden`}>Kid Login</Link>
+            <Link href="/signup" className={`px-4 text-sm ${primaryCta}`}>Start free month</Link>
           </div>
         </div>
       </header>
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-violet-50 to-white pt-16 pb-0">
-          <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div className="text-left">
-                <div className="inline-flex items-center gap-2 bg-amber-100 text-amber-700 font-bold text-sm px-4 py-2 rounded-full mb-6 border-2 border-amber-200">
-                  <Sparkles className="w-4 h-4" />
-                  The responsibility and earning system for families
-                </div>
-                <h1 className="text-5xl md:text-6xl font-black tracking-tight text-slate-800 mb-6 leading-[1.1]">
-                  Turn responsibilities into{" "}
-                  <span className="text-violet-600 relative inline-block">
-                    Missions!
-                    <svg className="absolute -bottom-2 left-0 w-full" viewBox="0 0 300 12" fill="none" aria-hidden="true">
-                      <path d="M2 8 Q75 2 150 8 Q225 14 298 8" stroke="#7c3aed" strokeWidth="3" strokeLinecap="round" fill="none"/>
-                    </svg>
-                  </span>
-                </h1>
-                <p className="text-lg text-slate-600 mb-8 leading-relaxed">
-                  Kids complete real-world Missions, earn Credits, save toward Rewards, and build real-life habits while parents stay fully in control.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Link
-                    href="/signup"
-                    className="inline-flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 text-white font-black text-lg px-8 py-4 rounded-2xl shadow-[0_6px_0_#5b21b6] hover:shadow-[0_3px_0_#5b21b6] hover:translate-y-[3px] transition-all"
-                  >
-                    Start free month
-                    <ArrowRight className="w-5 h-5" />
-                  </Link>
-                  <Link
-                    href="#how-it-works"
-                    className="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 font-bold text-lg px-8 py-4 rounded-2xl border-2 border-slate-200 shadow-[0_4px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] hover:translate-y-[2px] transition-all"
-                  >
-                    See how it works
-                  </Link>
-                </div>
-                {/* Stats */}
-                <div className="flex gap-6 mt-10">
-                  {[
-                    { emoji: "👨‍👩‍👧‍👦", value: "1,000+", label: "Families" },
-                    { emoji: "✅", value: "50k+", label: "Missions done" },
-                    { emoji: "⭐", value: "4.9/5", label: "Rating" },
-                  ].map((s) => (
-                    <div key={s.label} className="text-center">
-                      <p className="text-2xl font-black text-slate-800">{s.emoji} {s.value}</p>
-                      <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">{s.label}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Hero image */}
-              <div className="relative hidden md:block">
-                <div className="relative rounded-3xl overflow-hidden border-4 border-violet-200 shadow-2xl">
-                  <Image
-                    src="/marketing/family-missions.jpg"
-                    alt="Happy family with young children enjoying time together at home"
-                    width={940}
-                    height={650}
-                    className="w-full h-80 object-cover object-top"
-                  />
-                </div>
-                {/* Floating cards */}
-                <div className="absolute -left-8 top-12 bg-white rounded-2xl border-2 border-emerald-200 shadow-lg p-3 flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center">
-                    <CheckCircle className="w-5 h-5 text-emerald-600" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-black text-slate-700">Mission approved!</p>
-                    <p className="text-xs text-emerald-600 font-bold">+20 Credits</p>
-                  </div>
-                </div>
-                <div className="absolute -right-6 bottom-16 bg-white rounded-2xl border-2 border-amber-200 shadow-lg p-3 flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center">
-                    <Flame className="w-5 h-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-black text-slate-700">7-day streak!</p>
-                    <p className="text-xs text-amber-600 font-bold">Keep it up 🔥</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Trust bar */}
-        <section className="border-y-4 border-slate-100 bg-white py-6 mt-16">
-          <div className="container mx-auto px-4">
-            <div className="flex flex-wrap justify-center gap-8 text-sm font-bold text-slate-500">
-              {[
-                { icon: Shield, text: "Parent-controlled" },
-                { icon: Heart, text: "Safe for kids ages 6–10" },
-                { icon: CheckCircle, text: "No child email required" },
-                { icon: Zap, text: "Works on any device" },
-              ].map(({ icon: Icon, text }) => (
-                <div key={text} className="flex items-center gap-2">
-                  <Icon className="w-5 h-5 text-violet-500" />
-                  <span>{text}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Photo feature rows */}
-        <section id="features" className="py-24 bg-slate-50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-black text-slate-800 mb-4">
-                Everything your family needs 🏡
-              </h2>
-              <p className="text-slate-500 max-w-xl mx-auto text-lg font-medium">
-                Assign Missions, approve completions, and reward great effort — all in one place.
+        <section className="bg-violet-50 pb-16 pt-8 md:pb-24 md:pt-14">
+          <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 md:grid-cols-[1.1fr_1fr]">
+            <div>
+              <h1 className="text-4xl font-black leading-[1.08] tracking-tight text-slate-900 md:text-6xl">
+                Turn chores into Missions your kids actually do.
+              </h1>
+              <p className="mt-4 max-w-md text-lg leading-relaxed text-slate-700">
+                Parent-approved chore and rewards app for kids 6-10. No real money.
               </p>
-            </div>
-
-            <div className="space-y-16 max-w-5xl mx-auto">
-              <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div className="rounded-3xl overflow-hidden border-4 border-violet-200 shadow-xl">
-                  <Image
-                    src="/marketing/mission-cleanup.jpg"
-                    alt="Child helping clean at home"
-                    width={940}
-                    height={650}
-                    className="w-full h-64 object-cover"
-                  />
-                </div>
-                <div>
-                  <div className="text-5xl mb-4">🧹</div>
-                  <h3 className="text-3xl font-black text-slate-800 mb-3">Responsibilities become Missions</h3>
-                  <p className="text-slate-600 text-lg leading-relaxed">
-                    Transform everyday responsibilities into clear Missions with Credit rewards, streaks, and XP growth. Kids understand what effort earns.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div className="md:order-2 rounded-3xl overflow-hidden border-4 border-amber-200 shadow-xl">
-                  <Image
-                    src="/marketing/reward-family-boardgame.jpg"
-                    alt="Family enjoying a board game reward together at home"
-                    width={940}
-                    height={650}
-                    className="w-full h-64 object-cover"
-                  />
-                </div>
-                <div className="md:order-1">
-                  <div className="text-5xl mb-4">🎁</div>
-                  <h3 className="text-3xl font-black text-slate-800 mb-3">Earn real rewards</h3>
-                  <p className="text-slate-600 text-lg leading-relaxed">
-                    Parents create a custom reward store — screen time, treats, experiences. Kids browse and redeem with Credits they&apos;ve earned.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-8 items-center">
-                <div className="rounded-3xl overflow-hidden border-4 border-emerald-200 shadow-xl">
-                  <Image
-                    src="/marketing/parent-control-asian.jpg"
-                    alt="Asian mother and children spending time together at home"
-                    width={940}
-                    height={650}
-                    className="w-full h-64 object-cover"
-                  />
-                </div>
-                <div>
-                  <div className="text-5xl mb-4">👪</div>
-                  <h3 className="text-3xl font-black text-slate-800 mb-3">Parents stay in control</h3>
-                  <p className="text-slate-600 text-lg leading-relaxed">
-                    Approve every completion, manage rewards, and track your family&apos;s progress. Full visibility, zero stress.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Feature cards grid */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
-              {features.map((f) => (
-                <div
-                  key={f.title}
-                  className={`rounded-3xl border-4 ${f.borderColor} bg-white p-6 shadow-[0_4px_0_0] ${f.shadowColor} hover:translate-y-[2px] hover:shadow-[0_2px_0_0] transition-all`}
-                >
-                  <div className="text-4xl mb-3">{f.emoji}</div>
-                  <h3 className="font-black text-lg text-slate-800 mb-2">{f.title}</h3>
-                  <p className="text-slate-500 text-sm leading-relaxed">{f.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* How it works */}
-        <section id="how-it-works" className="py-24 bg-violet-50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl md:text-5xl font-black text-slate-800 mb-4">
-                Up and running in minutes ⚡
-              </h2>
-              <p className="text-slate-500 max-w-xl mx-auto text-lg font-medium">
-                Three simple steps to transform your family routine.
+              <Link href="/signup" className={`mt-6 w-full px-10 py-4 text-lg sm:w-auto ${primaryCta}`}>
+                Start free month
+              </Link>
+              <p className="mt-4 max-w-md text-sm font-medium text-slate-700">{TRIAL_TERMS}</p>
+              <p className="mt-4 max-w-md rounded-2xl bg-amber-100 px-4 py-3 text-sm font-bold text-amber-950">
+                Founding families: the first 200 pay $6/month for as long as they stay subscribed (later families pay $9).{" "}
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="underline">Email us</a> to get a reply within one business day and help choose what we build next.
               </p>
+              {/* TODO: add real testimonials here, only with each parent's written permission. */}
             </div>
-            <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-              {steps.map((s, i) => (
-                <div key={s.title} className="bg-white rounded-3xl border-4 border-violet-200 p-8 text-center shadow-[0_6px_0_#c4b5fd]">
-                  <div className="w-16 h-16 rounded-2xl bg-violet-600 text-white text-2xl font-black flex items-center justify-center mx-auto mb-5 shadow-[0_4px_0_#5b21b6]">
-                    {i + 1}
-                  </div>
-                  <div className="text-4xl mb-3">{s.emoji}</div>
-                  <h3 className="font-black text-xl text-slate-800 mb-2">{s.title}</h3>
-                  <p className="text-slate-500 text-sm leading-relaxed">{s.desc}</p>
-                </div>
-              ))}
+            <div className="flex flex-col items-center">
+              <Image
+                src="/marketing/mission-cleanup.jpg"
+                alt="A child smiling while wiping a wooden bookshelf in a bedroom"
+                width={1880}
+                height={1253}
+                sizes="(min-width: 768px) 460px, 100vw"
+                loading="eager"
+                fetchPriority="high"
+                className="aspect-[4/5] w-full rounded-[2.5rem] object-cover object-[35%_center]"
+              />
+              <ApprovalScreen className="relative -mt-16 md:-ml-16" />
             </div>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="py-24 bg-gradient-to-br from-violet-600 to-purple-700 text-white relative overflow-hidden">
-          <div className="absolute inset-0 opacity-10 pointer-events-none" aria-hidden="true">
-            <div className="absolute top-8 left-16 text-8xl">⭐</div>
-            <div className="absolute bottom-8 right-16 text-8xl">🏆</div>
-            <div className="absolute top-1/2 left-1/3 text-6xl">🎯</div>
-          </div>
-          <div className="container mx-auto px-4 text-center relative">
-            <Trophy className="w-16 h-16 mx-auto mb-6 text-amber-300" />
-            <h2 className="text-4xl md:text-5xl font-black mb-4">
-              Ready to build better habits?
-            </h2>
-            <p className="text-white/80 max-w-xl mx-auto mb-10 text-lg font-medium">
-              Join thousands of families. Your first month is free, then $6/month.
+        <section id="see-how" aria-labelledby="see-how-title" className="py-16 md:py-24">
+          <div className="mx-auto max-w-5xl px-4">
+            <h2 id="see-how-title" className={`${sectionTitle} text-center`}>See how it works</h2>
+            <p className="mx-auto mt-3 max-w-md text-center text-lg text-slate-700">
+              Follow one Mission from your phone to your child&apos;s and back again. Meet Maya, our example kid.
             </p>
+            <ol className="mt-12 space-y-14 md:space-y-20">
+              {moments.map((moment, index) => (
+                <li key={moment.title} className="grid items-center gap-6 md:grid-cols-2 md:gap-12">
+                  <div className={index % 2 === 1 ? "md:order-2" : undefined}>
+                    <span className="flex size-11 items-center justify-center rounded-full bg-slate-900 text-lg font-black text-white">
+                      {index + 1}
+                    </span>
+                    <h3 className="mt-4 text-2xl font-black text-slate-900">{moment.title}</h3>
+                    <p className="mt-2 max-w-sm text-lg leading-relaxed text-slate-700">{moment.desc}</p>
+                  </div>
+                  <div className={`flex justify-center rounded-[2.5rem] px-4 py-8 ${moment.panel}`}>{moment.visual}</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section aria-labelledby="control-title" className="bg-violet-50 py-16 md:py-24">
+          <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 md:grid-cols-2">
+            <Image
+              src="/marketing/parent-control-asian.jpg"
+              alt="A parent laughing on the sofa with two young children"
+              width={1880}
+              height={1253}
+              sizes="(min-width: 768px) 480px, 100vw"
+              className="aspect-[4/3] w-full rounded-[2.5rem] object-cover"
+            />
+            <div>
+              <h2 id="control-title" className={sectionTitle}>You stay in charge</h2>
+              <ul className="mt-8 space-y-6">
+                {features.map(({ icon: Icon, title, desc }) => (
+                  <li key={title} className="flex gap-4">
+                    <Icon className="mt-1 size-7 shrink-0 text-violet-700" aria-hidden="true" />
+                    <div>
+                      <h3 className="text-xl font-black text-slate-900">{title}</h3>
+                      <p className="mt-1 leading-relaxed text-slate-700">{desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-8 border-l-4 border-amber-400 pl-4 text-lg font-bold text-slate-900">
+                Not a banking app: no cards, no real money. Just habits and rewards you control.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="how-it-works" className="py-16 md:py-24">
+          <div className="mx-auto max-w-5xl px-4">
+            <h2 className={`${sectionTitle} text-center`}>How it works</h2>
+            <ol className="mt-10 grid gap-8 md:grid-cols-3">
+              {steps.map((step, index) => (
+                <li key={step.title} className="border-t-4 border-violet-700 pt-4">
+                  <h3 className="text-xl font-black text-slate-900">
+                    {index + 1}. {step.title}
+                  </h3>
+                  <p className="mt-2 text-slate-700">{step.desc}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section id="faq" className="bg-slate-50 py-16 md:py-24">
+          <div className="mx-auto max-w-2xl px-4">
+            <h2 className={`${sectionTitle} text-center`}>Parent questions</h2>
+            <div className="mt-8 space-y-3">
+              {LANDING_FAQS.map(({ question, answer }) => (
+                <details key={question} className="group rounded-2xl border-2 border-slate-200 bg-white">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl p-4 font-black text-slate-800 transition-colors duration-200 hover:bg-violet-50 focus-visible:outline-2 focus-visible:outline-violet-600 active:bg-violet-100 [&::-webkit-details-marker]:hidden">
+                    {question}
+                    <span aria-hidden="true" className="text-xl text-violet-700 group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="px-4 pb-4 leading-relaxed text-slate-700">{answer}</p>
+                </details>
+              ))}
+            </div>
+            <p className="mt-6 text-center">
+              <Link href="/faq" className={textLink}>More help and answers</Link>
+            </p>
+          </div>
+        </section>
+
+        <section className="bg-violet-800 py-16 text-center text-white md:py-24">
+          <div className="mx-auto max-w-3xl px-4">
+            <Image
+              src="/marketing/chore-dishes.jpg"
+              alt="A boy washing a plate at the kitchen sink while his dad watches and smiles"
+              width={1880}
+              height={1253}
+              sizes="(min-width: 768px) 736px, 100vw"
+              className="aspect-[16/10] w-full rounded-[2.5rem] object-cover object-[center_70%]"
+            />
+            <h2 className="mt-10 text-3xl font-black tracking-tight md:text-4xl">Hand out the first Mission tonight.</h2>
             <Link
               href="/signup"
-              className="inline-flex items-center gap-3 bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-xl px-10 py-5 rounded-2xl shadow-[0_6px_0_#b45309] hover:shadow-[0_3px_0_#b45309] hover:translate-y-[3px] transition-all"
+              className="mt-8 inline-flex min-h-11 w-full items-center justify-center rounded-2xl bg-amber-300 px-10 py-4 text-lg font-black text-slate-900 shadow-[0_5px_0_#b45309] transition-all duration-200 hover:translate-y-[2px] hover:bg-amber-200 hover:shadow-[0_3px_0_#b45309] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:translate-y-[4px] active:shadow-none sm:w-auto"
             >
-              Start your free month
-              <ArrowRight className="w-6 h-6" />
+              Start free month
             </Link>
+            <p className="mx-auto mt-5 max-w-md text-sm font-medium text-violet-100">{TRIAL_TERMS}</p>
           </div>
         </section>
       </main>
 
-      <footer className="border-t-4 border-slate-100 bg-white py-10">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm font-bold text-slate-500">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-violet-600 flex items-center justify-center shadow-[0_3px_0_#5b21b6]">
-                <Star className="w-4 h-4 text-white fill-white" />
-              </div>
-              <span className="font-black text-lg text-violet-700">Kids Xtra</span>
-            </div>
-            <div className="flex gap-6">
-              <Link href="/faq" className="hover:text-violet-600 transition-colors">FAQ</Link>
-              <Link href="/privacy" className="hover:text-violet-600 transition-colors">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-violet-600 transition-colors">Terms of Service</Link>
-            </div>
-            <p>© {new Date().getFullYear()} Kids Xtra. All rights reserved.</p>
-          </div>
+      <footer className="py-8">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 text-sm md:flex-row">
+          <span className="text-lg font-black text-violet-800">Kids Xtra</span>
+          <nav aria-label="Footer" className="flex gap-5">
+            <Link href="/faq" className={textLink}>FAQ</Link>
+            <Link href="/privacy" className={textLink}>Privacy Policy</Link>
+            <Link href="/terms" className={textLink}>Terms of Service</Link>
+          </nav>
+          <p className="font-medium text-slate-600">© {new Date().getFullYear()} Kids Xtra. All rights reserved.</p>
         </div>
+        <p className="mt-3 px-4 text-center text-xs text-slate-600">
+          Maya and the app screens are examples. Photos from Pexels.
+        </p>
       </footer>
     </div>
   )
 }
-
-const features = [
-  { emoji: "✅", title: "Mission System", desc: "Create Missions with schedules, Credit values, XP, checklists, and photo proof options.", borderColor: "border-emerald-200", shadowColor: "shadow-emerald-200" },
-  { emoji: "⭐", title: "Credit System", desc: "Kids earn Credits for every approved Mission. Fully transparent.", borderColor: "border-amber-200", shadowColor: "shadow-amber-200" },
-  { emoji: "🎁", title: "Reward Store", desc: "Custom rewards parents create. Kids browse and redeem.", borderColor: "border-violet-200", shadowColor: "shadow-violet-200" },
-  { emoji: "🔥", title: "Streaks & XP", desc: "Daily streaks and XP levels keep kids motivated and engaged.", borderColor: "border-orange-200", shadowColor: "shadow-orange-200" },
-  { emoji: "🛡️", title: "Parent Controls", desc: "Approve every completion and redemption. You're always in control.", borderColor: "border-blue-200", shadowColor: "shadow-blue-200" },
-  { emoji: "📊", title: "Activity Feed", desc: "Track Missions, Credits, and Rewards in a live family activity log.", borderColor: "border-pink-200", shadowColor: "shadow-pink-200" },
-]
-
-const steps = [
-  { emoji: "👨‍👩‍👧", title: "Create your family", desc: "Sign up as a parent and add children's profiles. No email needed for kids." },
-  { emoji: "🗂️", title: "Assign Missions", desc: "Create Missions with Credit values. Kids see them instantly on their dashboard." },
-  { emoji: "🎉", title: "Earn and celebrate", desc: "Approve completions, award Credits, and let kids redeem meaningful Rewards." },
-]

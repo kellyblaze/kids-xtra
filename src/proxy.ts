@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
+import { SOURCE_COOKIE, SOURCE_COOKIE_MAX_AGE, SOURCE_PATHS, sourceCookieValue } from "@/lib/signup-source"
 
 function generateNonce(): string {
   const bytes = new Uint8Array(16)
@@ -87,11 +88,23 @@ export async function proxy(request: NextRequest) {
   if (!user && pathname.startsWith("/parent")) {
     const loginUrl = request.nextUrl.clone()
     loginUrl.pathname = "/login"
+    loginUrl.search = new URLSearchParams({ next: pathname }).toString()
     return NextResponse.redirect(loginUrl)
   }
 
   supabaseResponse.headers.set("Content-Security-Policy", buildCsp(nonce))
   supabaseResponse.headers.set("x-nonce", nonce)
+
+  const source = SOURCE_PATHS.has(pathname) ? sourceCookieValue(request.nextUrl.searchParams) : null
+  if (source) {
+    supabaseResponse.cookies.set(SOURCE_COOKIE, source, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: SOURCE_COOKIE_MAX_AGE,
+      path: "/",
+    })
+  }
 
   return supabaseResponse
 }

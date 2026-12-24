@@ -110,7 +110,7 @@ export function OnboardingWizard(props: {
             Kids Xtra
           </Link>
           <a
-            href="mailto:info@seethestarsllc.com?subject=Onboarding%20help"
+            href="mailto:support@kidsxtra.cc?subject=Onboarding%20help"
             className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-slate-600 hover:bg-white"
           >
             <HelpCircle className="size-4" /> Need help?
@@ -672,7 +672,7 @@ function Install({ onNext }: { onNext: () => void }) {
       <Heading
         eyebrow="One tap away"
         title="Install Kids Xtra"
-        text="Open the secure web app from your home screen—no app store download needed."
+        text="Open the web app from your home screen—no app store download needed."
       />
       {prompt && (
         <button

@@ -64,7 +64,10 @@ export default function TermsPage() {
             <h2 className="text-xl font-black text-slate-800 mb-3">4. Subscription and Billing</h2>
             <ul className="list-disc pl-5 space-y-2">
               <li>Access to Kids Xtra requires a paid subscription.</li>
-              <li>Subscriptions are billed monthly or annually as selected at sign-up.</li>
+              <li>Subscriptions are $6 per month after a 30-day free trial, billed monthly until cancelled.</li>
+              <li>The first 200 subscribing families keep the $6 monthly price for as long as they stay subscribed. The locked price ends if you cancel.</li>
+              <li>After the first 200 subscribing families, the price for new families is $9 per month.</li>
+              <li>Founding families who email us get a reply within one business day and can suggest what we build next.</li>
               <li>You may cancel your subscription at any time from account settings.</li>
               <li>Cancellations take effect at the end of the current billing period.</li>
               <li>We do not offer refunds for partial billing periods.</li>
@@ -119,7 +122,7 @@ export default function TermsPage() {
             <h2 className="text-xl font-black text-slate-800 mb-3">10. Contact</h2>
             <p>
               Questions about these terms?{" "}
-              <a href="mailto:legal@kids-xtra.app" className="text-violet-600 hover:underline">legal@kids-xtra.app</a>
+              <a href="mailto:support@kidsxtra.cc" className="text-violet-600 hover:underline">support@kidsxtra.cc</a>
             </p>
           </section>
         </div>

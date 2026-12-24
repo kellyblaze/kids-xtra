@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import type Stripe from "stripe"
 import { getStripe } from "@/lib/stripe"
 import { syncStripeSubscription } from "@/lib/stripe-subscriptions"
+import { sendTrialEmail } from "@/lib/trial-emails"
 import { logger } from "@/lib/logger"
 
 export async function POST(request: Request) {
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
     ) {
       await syncStripeSubscription(event.data.object)
     }
+    await sendTrialEmail(event)
   } catch (error) {
     logger.error("stripe_webhook_sync_failed", { error: error instanceof Error ? error.message : String(error) })
     return NextResponse.json({ error: "Subscription sync failed" }, { status: 500 })

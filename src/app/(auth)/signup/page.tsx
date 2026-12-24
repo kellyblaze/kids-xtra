@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { signUp } from "@/app/actions/auth"
+import { HEARD_FROM_OPTIONS } from "@/lib/signup-source"
 import { Loader2, AlertCircle } from "lucide-react"
 
 export default function SignupPage() {
@@ -48,14 +49,6 @@ export default function SignupPage() {
             </div>
           )}
           <div className="space-y-1.5">
-            <Label htmlFor="displayName" className="font-black text-slate-700">Your name</Label>
-            <Input id="displayName" name="displayName" placeholder="e.g. Sarah" required autoComplete="name" className="rounded-2xl border-2 h-12 font-medium" />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="familyName" className="font-black text-slate-700">Family name</Label>
-            <Input id="familyName" name="familyName" placeholder="e.g. The Johnson Family" required className="rounded-2xl border-2 h-12 font-medium" />
-          </div>
-          <div className="space-y-1.5">
             <Label htmlFor="email" className="font-black text-slate-700">Email address</Label>
             <Input id="email" name="email" type="email" placeholder="parent@example.com" required autoComplete="email" className="rounded-2xl border-2 h-12 font-medium" />
           </div>
@@ -63,7 +56,19 @@ export default function SignupPage() {
             <Label htmlFor="password" className="font-black text-slate-700">Password</Label>
             <Input id="password" name="password" type="password" placeholder="At least 8 characters" required minLength={8} autoComplete="new-password" className="rounded-2xl border-2 h-12" />
           </div>
-          <p className="text-xs text-slate-400 font-medium">
+          <div className="space-y-1.5">
+            <Label htmlFor="heardFrom" className="font-black text-slate-700">How did you hear about us? <span className="font-medium text-slate-500">(optional)</span></Label>
+            <select id="heardFrom" name="heardFrom" defaultValue="" className="h-12 w-full rounded-2xl border-2 border-input bg-white px-3 text-base font-medium focus-visible:border-violet-500 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-violet-200">
+              <option value="">Choose one</option>
+              {HEARD_FROM_OPTIONS.map((option) => (
+                <option key={option} value={option}>{option}</option>
+              ))}
+            </select>
+          </div>
+          <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600">
+            Next you add a card on Stripe. Free for 30 days, then $6/month until you cancel. Cancel anytime in your account settings.
+          </p>
+          <p className="text-xs text-slate-500 font-medium">
             By creating an account you agree to our{" "}
             <Link href="/terms" className="underline hover:text-slate-600">Terms</Link>
             {" "}and{" "}
@@ -75,7 +80,7 @@ export default function SignupPage() {
             className="w-full flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white font-black text-lg py-3.5 rounded-2xl shadow-[0_4px_0_#5b21b6] hover:shadow-[0_2px_0_#5b21b6] hover:translate-y-[2px] transition-all"
           >
             {pending && <Loader2 className="w-5 h-5 animate-spin" />}
-            {pending ? "Creating account…" : "Create account 🚀"}
+            {pending ? "Creating account…" : "Start free month"}
           </button>
         </form>
       </div>

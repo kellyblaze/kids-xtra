@@ -17,6 +17,7 @@ export default function LoginPage() {
     setPending(true)
 
     const formData = new FormData(e.currentTarget)
+    formData.set("next", new URLSearchParams(window.location.search).get("next") ?? "")
     const result = await signIn(formData)
 
     if (result?.error) {
@@ -70,7 +71,7 @@ export default function LoginPage() {
 
       <p className="text-sm font-bold text-slate-500 text-center mt-6">
         New to Kids Xtra?{" "}
-        <Link href="/signup" className="text-violet-600 font-black hover:text-violet-800">Create an account</Link>
+        <Link href="/signup" className="text-violet-600 font-black hover:text-violet-800">Start free month</Link>
       </p>
     </div>
   )

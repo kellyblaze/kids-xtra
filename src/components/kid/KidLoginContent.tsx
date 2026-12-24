@@ -258,6 +258,10 @@ function KidLoginInner({ resumeChild }: KidLoginContentProps) {
           Parent?{" "}
           <a href="/login" className="underline hover:text-slate-600">Parent login →</a>
         </p>
+        <p className="mt-2 flex justify-center gap-4 text-xs font-medium text-slate-500">
+          <a href="/privacy" className="underline hover:text-slate-600">Privacy Policy</a>
+          <a href="/terms" className="underline hover:text-slate-600">Terms</a>
+        </p>
       </div>
     </div>
   )

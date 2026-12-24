@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { getParentUser } from "@/lib/parent-auth"
@@ -30,6 +31,10 @@ export default async function ParentLayout({ children }: { children: React.React
         <ParentTopbar profile={profile} />
         <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
           {children}
+          <footer className="mt-10 flex justify-center gap-4 text-xs text-slate-500">
+            <Link href="/privacy" className="hover:underline">Privacy Policy</Link>
+            <Link href="/terms" className="hover:underline">Terms of Service</Link>
+          </footer>
         </main>
       </div>
     </div>

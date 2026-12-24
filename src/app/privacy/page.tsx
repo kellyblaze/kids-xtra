@@ -36,7 +36,7 @@ export default function PrivacyPage() {
             <p>
               Kids Xtra is a family chore and habit tracking application. We are committed to protecting the
               privacy of children and their parents. Contact us at{" "}
-              <a href="mailto:privacy@kids-xtra.app" className="text-violet-600 hover:underline">privacy@kids-xtra.app</a>.
+              <a href="mailto:support@kidsxtra.cc" className="text-violet-600 hover:underline">support@kidsxtra.cc</a>.
             </p>
           </section>
 
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
             <p className="mt-3">
               As a parent or guardian, you create and control your child&apos;s profile. You may review, update,
               or delete your child&apos;s information at any time from the parent dashboard or by contacting
-              privacy@kids-xtra.app.
+              support@kidsxtra.cc.
             </p>
           </section>
 
@@ -60,6 +60,7 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li>Name and email address (for account creation)</li>
               <li>Payment information (processed by Stripe — we do not store card numbers)</li>
+              <li>How you found us: campaign tags from the link you followed (kept in a cookie for up to 30 days) and your optional answer at signup</li>
             </ul>
             <h3 className="text-base font-black text-slate-700 mb-2 mt-4">From children (created by parents)</h3>
             <ul className="list-disc pl-5 space-y-1">
@@ -133,7 +134,7 @@ export default function PrivacyPage() {
               <li>Opt out of weekly email reports in family settings</li>
             </ul>
             <p className="mt-3">
-              Contact privacy@kids-xtra.app to exercise any of these rights. We will respond within 30 days.
+              Contact support@kidsxtra.cc to exercise any of these rights. We will respond within 30 days.
             </p>
           </section>
 
@@ -142,7 +143,7 @@ export default function PrivacyPage() {
             <p>
               We use HTTPS, cryptographically hashed PINs, signed session tokens, and row-level database
               security. If you believe your account is compromised, contact us immediately at
-              privacy@kids-xtra.app.
+              support@kidsxtra.cc.
             </p>
           </section>
 

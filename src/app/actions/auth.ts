@@ -4,12 +4,16 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
+import { cookies } from "next/headers"
+import { logger } from "@/lib/logger"
+import { parseSourceCookie, readHeardFrom, SOURCE_COOKIE } from "@/lib/signup-source"
 
 export async function signUp(formData: FormData) {
   const email = formData.get("email") as string
   const password = formData.get("password") as string
-  const displayName = formData.get("displayName") as string
-  const familyName = formData.get("familyName") as string
+  // Both are editable later in Settings, so signup does not ask for them.
+  const familyName = "My Family"
+  const heardFrom = readHeardFrom(formData.get("heardFrom"))
 
   if (!password || password.length < 8) {
     return { error: "Password must be at least 8 characters." }
@@ -18,11 +22,7 @@ export async function signUp(formData: FormData) {
   try {
     const supabase = await createClient()
 
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { display_name: displayName } },
-    })
+    const { data: authData, error: authError } = await supabase.auth.signUp({ email, password })
 
     if (authError || !authData.user) {
       return { error: authError?.message ?? "Signup failed" }
@@ -45,11 +45,21 @@ export async function signUp(formData: FormData) {
       id: authData.user.id,
       family_id: family.id,
       role: "primary_parent",
-      display_name: displayName,
     })
 
     if (profileError) {
       return { error: "Could not create parent profile. Please try again." }
+    }
+
+    // Separate update so a tracking problem can never block account creation.
+    const cookieStore = await cookies()
+    const source = {
+      ...parseSourceCookie(cookieStore.get(SOURCE_COOKIE)?.value),
+      ...(heardFrom ? { heard_from: heardFrom } : {}),
+    }
+    if (Object.keys(source).length > 0) {
+      const { error: sourceError } = await admin.from("parent_profiles").update(source).eq("id", authData.user.id)
+      if (sourceError) logger.warn("signup_source_not_saved", { error: sourceError.message })
     }
 
     await admin.from("family_settings").insert({ family_id: family.id })
@@ -93,8 +103,12 @@ export async function signIn(formData: FormData) {
     return { error: error.message }
   }
 
+  // Only same-site parent paths, so the value cannot redirect off-site.
+  const next = formData.get("next")
+  const destination = typeof next === "string" && /^\/parent\/[a-z0-9/-]*$/.test(next) ? next : "/parent/dashboard"
+
   revalidatePath("/", "layout")
-  redirect("/parent/dashboard")
+  redirect(destination)
 }
 
 export async function signOut() {

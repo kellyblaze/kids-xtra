@@ -22,7 +22,10 @@ async function getBillingFamily() {
   return { user, family, admin }
 }
 
-export async function startSubscription() {
+export async function startSubscription(formData: FormData) {
+  if (formData.get("acceptBilling") !== "on") redirect("/parent/billing?consent=required")
+  const consentedAt = new Date().toISOString()
+
   const { user, family, admin } = await getBillingFamily()
   const stripe = getStripe()
   const appUrl = getAppUrl()
@@ -61,7 +64,7 @@ export async function startSubscription() {
       trial_period_days: 30,
       metadata: { family_id: family.id },
     },
-    metadata: { family_id: family.id },
+    metadata: { family_id: family.id, billing_consent_at: consentedAt },
     success_url: `${appUrl}/parent/billing/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}/parent/billing?checkout=cancelled`,
     allow_promotion_codes: true,
