@@ -1,29 +1,12 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
+import { buildCsp } from "@/lib/csp"
 import { SOURCE_COOKIE, SOURCE_COOKIE_MAX_AGE, SOURCE_PATHS, sourceCookieValue } from "@/lib/signup-source"
 
 function generateNonce(): string {
   const bytes = new Uint8Array(16)
   crypto.getRandomValues(bytes)
   return Buffer.from(bytes).toString("base64")
-}
-
-function buildCsp(nonce: string): string {
-  return [
-    "default-src 'self'",
-    "base-uri 'self'",
-    "object-src 'none'",
-    "frame-ancestors 'none'",
-    "form-action 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
-    `style-src 'self' 'nonce-${nonce}' 'unsafe-inline'`,
-    "img-src 'self' data: blob: https://images.pexels.com https://*.supabase.co",
-    "font-src 'self' data:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
-    "worker-src 'self' blob:",
-    "manifest-src 'self'",
-    "upgrade-insecure-requests",
-  ].join("; ")
 }
 
 function checkAdminAuth(request: NextRequest): NextResponse | null {
