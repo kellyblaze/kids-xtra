@@ -42,7 +42,7 @@ export const LANDING_FAQS: FaqItem[] = [
   {
     question: "What information do you collect about my child, and who sees it?",
     answer:
-      "The name or nickname and avatar you choose, a PIN stored in scrambled (hashed) form, their Mission, Credit and Reward activity, and any chore photos they upload. Your family sees it in the app. Companies that run parts of the service also process some of it, as listed in the Privacy Policy. [CONFIRM: who at Kids Xtra can access family data, and how deletion requests are handled]",
+      "The name or nickname and avatar you choose, a PIN stored in scrambled (hashed) form, their Mission, Credit and Reward activity, and any chore photos they upload. Your family sees it in the app. Companies that run parts of the service also process some of it, as listed in the Privacy Policy. At Kids Xtra, only the owner can access family data. To have it deleted, email support@kidsxtra.cc and we will do it within 30 days.",
   },
 ]
 
