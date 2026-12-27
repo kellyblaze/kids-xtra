@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { buildCheckoutSessionParams } from "@/lib/checkout-session"
 import { getAppUrl, getStripe, getStripePriceId, hasSubscriptionAccess } from "@/lib/stripe"
 
 async function getBillingFamily() {
@@ -55,20 +56,15 @@ export async function startSubscription(formData: FormData) {
   )
   if (openSession?.url) redirect(openSession.url)
 
-  const session = await stripe.checkout.sessions.create({
-    mode: "subscription",
-    customer: customerId,
-    client_reference_id: family.id,
-    line_items: [{ price: getStripePriceId(), quantity: 1 }],
-    subscription_data: {
-      trial_period_days: 30,
-      metadata: { family_id: family.id },
-    },
-    metadata: { family_id: family.id, billing_consent_at: consentedAt },
-    success_url: `${appUrl}/parent/billing/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${appUrl}/parent/billing?checkout=cancelled`,
-    allow_promotion_codes: true,
-  })
+  const session = await stripe.checkout.sessions.create(
+    buildCheckoutSessionParams({
+      customerId,
+      familyId: family.id,
+      priceId: getStripePriceId(),
+      appUrl,
+      consentedAt,
+    })
+  )
 
   if (!session.url) throw new Error("Stripe did not return a Checkout URL")
   redirect(session.url)
