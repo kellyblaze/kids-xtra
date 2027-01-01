@@ -1,7 +1,17 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { buildCsp } from "../src/lib/csp.ts"
+import { buildCsp, withCspRequestHeaders } from "../src/lib/csp.ts"
+
+test("passes the policy to Next.js on the request so it can nonce its scripts", () => {
+  const original = new Headers({ cookie: "a=1" })
+  const headers = withCspRequestHeaders(original, "abc123")
+
+  assert.equal(headers.get("content-security-policy"), buildCsp("abc123"))
+  assert.equal(headers.get("x-nonce"), "abc123")
+  assert.equal(headers.get("cookie"), "a=1")
+  assert.equal(original.get("x-nonce"), null)
+})
 
 function directive(policy: string, name: string): string | undefined {
   return policy.split("; ").find((part) => part.startsWith(`${name} `))

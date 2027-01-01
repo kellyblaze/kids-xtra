@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
-import { buildCsp } from "@/lib/csp"
+import { buildCsp, withCspRequestHeaders } from "@/lib/csp"
 import { SOURCE_COOKIE, SOURCE_COOKIE_MAX_AGE, SOURCE_PATHS, sourceCookieValue } from "@/lib/signup-source"
 
 function generateNonce(): string {
@@ -38,7 +38,10 @@ export async function proxy(request: NextRequest) {
   }
 
   const nonce = generateNonce()
-  let supabaseResponse = NextResponse.next({ request })
+  // Built on demand so refreshed session cookies on the request are included.
+  const nextResponse = () =>
+    NextResponse.next({ request: { headers: withCspRequestHeaders(request.headers, nonce) } })
+  let supabaseResponse = nextResponse()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -50,7 +53,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request })
+          supabaseResponse = nextResponse()
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
           )

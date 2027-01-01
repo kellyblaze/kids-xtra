@@ -130,7 +130,7 @@ function KidLoginInner({ resumeChild }: KidLoginContentProps) {
                 {countdown ? `Too many attempts. Try again in ${countdown}s` : error}
               </div>
             )}
-            <form onSubmit={handleCodeSubmit} className="space-y-4">
+            <form method="post" onSubmit={handleCodeSubmit} className="space-y-4">
               <input
                 value={familyCode}
                 onChange={(e) => setFamilyCode(e.target.value.toUpperCase())}

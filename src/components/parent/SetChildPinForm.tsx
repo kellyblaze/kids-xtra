@@ -30,7 +30,7 @@ export function SetChildPinForm({ childId }: { childId: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
+    <form method="post" onSubmit={handleSubmit} className="space-y-3">
       {error && (
         <div className="flex items-center gap-2 rounded-2xl bg-red-50 border-2 border-red-200 px-4 py-3 text-sm font-bold text-red-700">
           <AlertCircle className="w-4 h-4 shrink-0" />{error}

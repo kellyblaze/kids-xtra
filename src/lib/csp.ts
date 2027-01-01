@@ -1,3 +1,12 @@
+// Next.js reads the nonce from the policy on the incoming request and stamps it
+// on its own scripts. Setting the policy only on the response blocks them all.
+export function withCspRequestHeaders(headers: Headers, nonce: string): Headers {
+  const requestHeaders = new Headers(headers)
+  requestHeaders.set("x-nonce", nonce)
+  requestHeaders.set("Content-Security-Policy", buildCsp(nonce))
+  return requestHeaders
+}
+
 export function buildCsp(nonce: string): string {
   return [
     "default-src 'self'",
