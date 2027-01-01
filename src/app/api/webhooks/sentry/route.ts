@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { sendAlert, type AlertPayload } from "@/lib/alerts"
 import { logger } from "@/lib/logger"
+import { checkSentrySignature } from "@/lib/sentry-signature"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
@@ -25,17 +26,22 @@ interface SentryIssuePayload {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const secret = process.env.SENTRY_WEBHOOK_SECRET
-  if (secret) {
-    const sentryHook = request.headers.get("sentry-hook-signature")
-    if (!sentryHook) {
-      return NextResponse.json({ error: "missing_signature" }, { status: 401 })
-    }
+  const rawBody = await request.text()
+  const signature = await checkSentrySignature(
+    rawBody,
+    request.headers.get("sentry-hook-signature"),
+    process.env.SENTRY_WEBHOOK_SECRET,
+  )
+  if (signature === "unconfigured") {
+    return NextResponse.json({ error: "webhook_not_configured" }, { status: 503 })
+  }
+  if (signature === "invalid") {
+    return NextResponse.json({ error: "invalid_signature" }, { status: 401 })
   }
 
   let body: SentryIssuePayload
   try {
-    body = (await request.json()) as SentryIssuePayload
+    body = JSON.parse(rawBody) as SentryIssuePayload
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 })
   }

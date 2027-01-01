@@ -2,14 +2,7 @@ import "server-only"
 
 import { headers } from "next/headers"
 import { createAdminClient } from "@/lib/supabase/admin"
-
-interface RateLimitOptions {
-  action: string
-  subject?: string
-  maxAttempts: number
-  windowSeconds: number
-  blockSeconds: number
-}
+import { rateLimitBucket, type RateLimitOptions } from "@/lib/kid-login-limits"
 
 interface RateLimitResult {
   allowed: boolean
@@ -43,7 +36,7 @@ export async function consumeRateLimit(options: RateLimitOptions, req?: { ip?: s
     requestHeaders.get("x-real-ip") ||
     requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown"
-  const bucketKey = await hashIdentifier(`${options.action}:${clientAddress}:${options.subject ?? ""}`)
+  const bucketKey = await hashIdentifier(rateLimitBucket(options, clientAddress))
 
   const admin = createAdminClient()
   const { data, error } = await admin.rpc("consume_auth_rate_limit", {

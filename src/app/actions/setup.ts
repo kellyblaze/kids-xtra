@@ -3,6 +3,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { redirect } from "next/navigation"
+import { generateFamilyCode } from "@/lib/family-code"
+import { logger } from "@/lib/logger"
+import { recordParentalConsent } from "@/lib/parental-consent"
 
 export async function completeSetup(formData: FormData) {
   const displayName = (formData.get("displayName") as string)?.trim()
@@ -28,7 +31,7 @@ export async function completeSetup(formData: FormData) {
       .maybeSingle()
 
     if (!existing) {
-      const familyCode = Math.random().toString(36).slice(2, 8).toUpperCase()
+      const familyCode = generateFamilyCode()
       const { data: family, error: familyError } = await admin
         .from("families")
         .insert({ name: familyName, family_code: familyCode, subscription_status: "incomplete" })
@@ -51,6 +54,9 @@ export async function completeSetup(formData: FormData) {
       }
 
       await admin.from("family_settings").insert({ family_id: family.id })
+
+      const consent = await recordParentalConsent(admin, { familyId: family.id, parentId: user.id })
+      if (consent.error) logger.error("parental_consent_not_saved", { familyId: family.id, error: consent.error })
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unexpected error"

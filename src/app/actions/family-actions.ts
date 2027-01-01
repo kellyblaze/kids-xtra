@@ -4,12 +4,7 @@ import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { revalidatePath } from "next/cache"
 import { isTimeValue, isValidTimeZone } from "@/lib/reminders"
-
-function generateFamilyCode(): string {
-  return Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) =>
-    (b % 36).toString(36)
-  ).join("").toUpperCase()
-}
+import { generateFamilyCode } from "@/lib/family-code"
 
 export async function updateFamilySettings(formData: FormData) {
   const supabase = await createClient()

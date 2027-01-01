@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { AlertCircle, Loader2 } from "lucide-react"
 import { completeSetup } from "@/app/actions/setup"
@@ -56,6 +57,12 @@ export default function SetupPage() {
               <input id="familyName" name="familyName" placeholder="e.g. The Johnson Family" required
                 className="w-full rounded-2xl border-2 border-slate-200 h-12 px-4 font-medium focus:outline-none focus:border-violet-400" />
             </div>
+            <p className="text-xs text-slate-500 font-medium">
+              By continuing you agree to our{" "}
+              <Link href="/terms" className="underline hover:text-slate-600">Terms</Link>
+              {" "}and{" "}
+              <Link href="/privacy" className="underline hover:text-slate-600">Privacy Policy</Link>.
+            </p>
             <button
               type="submit"
               disabled={pending}

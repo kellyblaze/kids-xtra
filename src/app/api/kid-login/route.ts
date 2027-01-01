@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { verifyPin, signKidSession } from "@/lib/kid-session"
 import { KID_SESSION_COOKIE, KID_SESSION_MAX_AGE_SECONDS } from "@/lib/kid-session-constants"
 import { consumeRateLimit } from "@/lib/rate-limit"
+import { kidPinLimits } from "@/lib/kid-login-limits"
 import { isSameOriginRequest } from "@/lib/request-security"
 
 export async function POST(request: NextRequest) {
@@ -30,26 +31,17 @@ export async function POST(request: NextRequest) {
 
   try {
     const ip = (request as NextRequest & { ip?: string }).ip
-    const [addressLimit, childLimit] = await Promise.all([
-      consumeRateLimit({
-        action: "kid-pin-address",
-        maxAttempts: 20,
-        windowSeconds: 15 * 60,
-        blockSeconds: 30 * 60,
-      }, { ip }),
-      consumeRateLimit({
-        action: "kid-pin-child",
-        subject: `${familyCode}:${childId}`,
-        maxAttempts: 5,
-        windowSeconds: 15 * 60,
-        blockSeconds: 30 * 60,
-      }, { ip }),
-    ])
-    if (!addressLimit.allowed || !childLimit.allowed) {
-      return fail(
-        "Too many attempts. Please wait before trying again.",
-        Math.max(addressLimit.retryAfterSeconds, childLimit.retryAfterSeconds),
-      )
+    const limits = kidPinLimits(familyCode, childId)
+    // The per-address limits go first, so one blocked address cannot keep adding to
+    // the child's shared total and lock the child out on its own.
+    for (const group of [limits.filter((l) => !l.everyAddress), limits.filter((l) => l.everyAddress)]) {
+      const results = await Promise.all(group.map((limit) => consumeRateLimit(limit, { ip })))
+      if (results.some((result) => !result.allowed)) {
+        return fail(
+          "Too many attempts. Please wait before trying again.",
+          Math.max(...results.map((result) => result.retryAfterSeconds)),
+        )
+      }
     }
   } catch {
     return fail("Login is temporarily unavailable. Please try again shortly.")

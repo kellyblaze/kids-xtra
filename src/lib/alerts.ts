@@ -25,16 +25,16 @@ async function sendEmailAlert(payload: AlertPayload): Promise<void> {
   const severityEmoji = { P0: "🔴", P1: "🟠", P2: "🟡", P3: "🔵" }[payload.severity]
   const subject = `${severityEmoji} [${payload.severity}] ${payload.service}: ${payload.title}`
   const html = `
-<h2>${severityEmoji} ${payload.severity} — ${payload.title}</h2>
+<h2>${severityEmoji} ${payload.severity} — ${escapeHtml(payload.title)}</h2>
 <table>
-  <tr><td><strong>Service</strong></td><td>${payload.service}</td></tr>
+  <tr><td><strong>Service</strong></td><td>${escapeHtml(payload.service)}</td></tr>
   <tr><td><strong>Summary</strong></td><td>${escapeHtml(payload.summary)}</td></tr>
-  <tr><td><strong>First seen</strong></td><td>${payload.firstSeen}</td></tr>
-  <tr><td><strong>Latest</strong></td><td>${payload.latestSeen}</td></tr>
+  <tr><td><strong>First seen</strong></td><td>${escapeHtml(payload.firstSeen)}</td></tr>
+  <tr><td><strong>Latest</strong></td><td>${escapeHtml(payload.latestSeen)}</td></tr>
   <tr><td><strong>Occurrences</strong></td><td>${payload.count}</td></tr>
   ${payload.remediationHint ? `<tr><td><strong>Hint</strong></td><td>${escapeHtml(payload.remediationHint)}</td></tr>` : ""}
 </table>
-<p style="color:#888;font-size:12px">KidsXtra SRE · fingerprint: ${payload.fingerprint}</p>
+<p style="color:#888;font-size:12px">KidsXtra SRE · fingerprint: ${escapeHtml(payload.fingerprint)}</p>
   `.trim()
 
   try {
@@ -96,6 +96,7 @@ async function createGitHubIssue(payload: AlertPayload): Promise<void> {
   }
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+// Accepts unknown because webhook fields can be missing or not strings at runtime.
+function escapeHtml(value: unknown): string {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }

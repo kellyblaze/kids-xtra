@@ -6,6 +6,8 @@ import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 import { cookies } from "next/headers"
 import { logger } from "@/lib/logger"
+import { generateFamilyCode } from "@/lib/family-code"
+import { recordParentalConsent } from "@/lib/parental-consent"
 import { parseSourceCookie, readHeardFrom, SOURCE_COOKIE } from "@/lib/signup-source"
 
 export async function signUp(formData: FormData) {
@@ -30,7 +32,7 @@ export async function signUp(formData: FormData) {
 
     const admin = createAdminClient()
 
-    const familyCode = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => (b % 36).toString(36)).join("").toUpperCase()
+    const familyCode = generateFamilyCode()
     const { data: family, error: familyError } = await admin
       .from("families")
       .insert({ name: familyName, family_code: familyCode, subscription_status: "incomplete" })
@@ -66,13 +68,8 @@ export async function signUp(formData: FormData) {
 
     // Record parental consent (COPPA §312.5) — terms acceptance method.
     // This is an interim mechanism; will be upgraded to Stripe billing verification at checkout.
-    await admin.from("parental_consents").insert({
-      family_id: family.id,
-      parent_user_id: authData.user.id,
-      consent_method: "terms_acceptance",
-      policy_version: "2026-11",
-    })
-    await admin.from("families").update({ consent_recorded: true }).eq("id", family.id)
+    const consent = await recordParentalConsent(admin, { familyId: family.id, parentId: authData.user.id })
+    if (consent.error) logger.error("parental_consent_not_saved", { familyId: family.id, error: consent.error })
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unexpected error during signup"
     return { error: message }
@@ -138,7 +135,7 @@ export async function ensureFamilyCode(): Promise<{ code: string | null; error?:
 
   if (family?.family_code) return { code: family.family_code }
 
-  const newCode = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => (b % 36).toString(36)).join("").toUpperCase()
+  const newCode = generateFamilyCode()
   await admin.from("families").update({ family_code: newCode }).eq("id", profile.family_id)
   return { code: newCode }
 }

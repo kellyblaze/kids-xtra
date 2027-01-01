@@ -109,10 +109,10 @@ export async function deleteChildProfile(childId: string) {
   const familyId = await getParentFamilyId(supabase, user.id);
   if (!familyId) return { error: "Family not found" };
 
-  // Soft delete to preserve Credit and Mission history.
+  // Hidden at once; the daily purge job erases the data within 90 days.
   const { error } = await supabase
     .from("child_profiles")
-    .update({ is_active: false })
+    .update({ is_active: false, deleted_at: new Date().toISOString() })
     .eq("id", childId)
     .eq("family_id", familyId);
 

@@ -16,9 +16,13 @@ export function DeleteChildButton({ childId, childName }: Props) {
   const [isPending, startTransition] = useTransition()
 
   function handleDelete() {
-    if (!confirm(`Remove ${childName}? Their Mission and Credit history will be kept.`)) return
+    if (!confirm(`Remove ${childName}? Their profile, photos, Missions and Credit history will be permanently deleted within 90 days.`)) return
     startTransition(async () => {
-      await deleteChildProfile(childId)
+      const result = await deleteChildProfile(childId)
+      if (result.error) {
+        alert("Could not remove this child. Please try again.")
+        return
+      }
       router.push("/parent/children")
       router.refresh()
     })
