@@ -1,8 +1,8 @@
-import test from "node:test"
+﻿import test from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
-import { recordParentalConsent } from "../src/lib/parental-consent.ts"
+import { acceptParentalConsent, recordParentalConsent } from "../src/lib/parental-consent.ts"
 
 function fakeAdmin(insertError: { code?: string; message: string } | null) {
   const writes: string[] = []
@@ -63,4 +63,28 @@ test("repair migration adds everything the live database is missing, additively"
   assert.match(sql, /CREATE TABLE IF NOT EXISTS public\.incident_fingerprints/)
   assert.match(sql, /ADD COLUMN IF NOT EXISTS deleted_at/)
   assert.doesNotMatch(sql, /DROP TABLE|DROP COLUMN|TRUNCATE|DELETE FROM/i)
+})
+
+test("records nothing unless the parent ticks the box", async () => {
+  const admin = fakeAdmin(null)
+  const result = await acceptParentalConsent(admin, { ...ids, accepted: false })
+  assert.match(result.error ?? "", /tick the box/)
+  assert.deepEqual(admin.writes, [])
+})
+
+test("records consent when the parent agrees", async () => {
+  const admin = fakeAdmin(null)
+  assert.deepEqual(await acceptParentalConsent(admin, { ...ids, accepted: true }), { error: null })
+  assert.deepEqual(admin.writes, ["insert parental_consents", "update families"])
+})
+
+test("parent pages show the notice to families without consent", () => {
+  const layout = readFileSync("src/app/(parent)/layout.tsx", "utf8")
+  assert.match(layout, /subscription_status, consent_recorded/)
+  assert.match(layout, /!family\.consent_recorded[\s\S]*<ConsentNotice/)
+  const notice = readFileSync("src/components/parent/ConsentNotice.tsx", "utf8")
+  assert.match(notice, /type="checkbox"/)
+  assert.doesNotMatch(notice, /defaultChecked/)
+  assert.match(notice, /href="\/terms"/)
+  assert.match(notice, /href="\/privacy"/)
 })

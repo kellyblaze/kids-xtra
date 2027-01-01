@@ -13,6 +13,15 @@ export interface ConsentStore {
 
 const DUPLICATE_ROW = "23505"
 
+// For a parent agreeing after signup: nothing is recorded without an explicit tick.
+export async function acceptParentalConsent(
+  admin: ConsentStore,
+  { familyId, parentId, accepted }: { familyId: string; parentId: string; accepted: boolean },
+): Promise<{ error: string | null }> {
+  if (!accepted) return { error: "Please tick the box to agree." }
+  return recordParentalConsent(admin, { familyId, parentId })
+}
+
 // The family is only marked as consented once the record itself is saved.
 export async function recordParentalConsent(
   admin: ConsentStore,
